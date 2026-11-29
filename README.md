@@ -63,3 +63,12 @@ pionxzh/userscripts
 | GitHub 源                                                                             |
 | ------------------------------------------------------------------------------------- |
 | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/myppt.user.js) |
+
+### AI Chat TOC
+  - 为 ChatGPT / Gemini 对话加上浮动目录（右侧刻度条，悬停展开问题列表）
+  - 点击跳转到对应提问，滚动时自动高亮当前位置
+  - 自动跟随站点深色模式
+
+| GitHub 源                                                                                   |
+| ------------------------------------------------------------------------------------------- |
+| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/ai-chat-toc.user.js) |

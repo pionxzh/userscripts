@@ -16,6 +16,9 @@
     },
     "packages/myppt": {
       "component": "myppt"
+    },
+    "packages/ai-chat-toc": {
+      "component": "ai-chat-toc"
     }
   }
 }
