@@ -224,7 +224,8 @@ function findMediaUrl(): string | null {
         'video source[src], video[src], #my_video_html5_api source[src]',
     ))
     for (const v of mediaEls) {
-        const s = v.getAttribute('src')
+        // .src 是解析後的絕對網址，相對路徑 / `//host/...` 也能通過下面的檢查
+        const s = v.src || v.getAttribute('src')
         if (s && /^https?:/.test(s)) return s
     }
     const hit = performance.getEntriesByType('resource')
@@ -254,7 +255,13 @@ function setBtn(btn: HTMLButtonElement, text: string, disabled: boolean, revertM
     }
 }
 
+// 腳本管理器沒提供 GM API 時，vite-plugin-monkey 的 client 會給 undefined
 function xhrDownload(url: string, name: string, headers: Record<string, string>, btn: HTMLButtonElement): void {
+    if (typeof GM_xmlhttpRequest !== 'function') {
+        window.open(url, '_blank')
+        setBtn(btn, '⬇ 下載原檔', false)
+        return
+    }
     GM_xmlhttpRequest({
         method: 'GET',
         url,
@@ -290,6 +297,10 @@ function doDownload(url: string, btn: HTMLButtonElement): void {
     const name = filenameFor(url)
     const headers = { Referer: location.href }
     log('下載:', url, '→', name)
+    if (typeof GM_download !== 'function') {
+        xhrDownload(url, name, headers, btn)
+        return
+    }
     GM_download({
         url,
         name,
