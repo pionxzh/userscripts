@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MyPPT / LURL 助手
 // @namespace    pionxzh
-// @version      1.1.0
+// @version      1.1.1
 // @author       pionxzh
 // @description  自動關年齡彈窗、以發布日期/今天日期自動試密碼解鎖，並一鍵下載原圖/影片
 // @license      MIT
@@ -203,7 +203,7 @@
 	function findMediaUrl() {
 		const mediaEls = Array.from(document.querySelectorAll("video source[src], video[src], #my_video_html5_api source[src]"));
 		for (const v of mediaEls) {
-			const s = v.getAttribute("src");
+			const s = v.src || v.getAttribute("src");
 			if (s && /^https?:/.test(s)) return s;
 		}
 		const hit = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => (MEDIA_RE.test(u) || MEDIA_HOST_RE.test(u)) && !/news_img|\.svg|thumb/i.test(u));
@@ -225,6 +225,11 @@
 		}, revertMs);
 	}
 	function xhrDownload(url, name, headers, btn) {
+		if (typeof _GM_xmlhttpRequest !== "function") {
+			window.open(url, "_blank");
+			setBtn(btn, "⬇ 下載原檔", false);
+			return;
+		}
 		_GM_xmlhttpRequest({
 			method: "GET",
 			url,
@@ -258,6 +263,10 @@
 		const name = filenameFor(url);
 		const headers = { Referer: location.href };
 		log("下載:", url, "→", name);
+		if (typeof _GM_download !== "function") {
+			xhrDownload(url, name, headers, btn);
+			return;
+		}
 		_GM_download({
 			url,
 			name,
