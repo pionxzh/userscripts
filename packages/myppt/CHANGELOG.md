@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/pionxzh/userscripts/compare/myppt-v1.1.0...myppt-v1.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **myppt:** 影片相對路徑 src 也能取到原檔，GM API 不存在時改走備案 ([157e5c6](https://github.com/pionxzh/userscripts/commit/157e5c68d1fb1f3dbd7f9949cb9e5cc9967ca91e))
+
 ## [1.1.0](https://github.com/pionxzh/userscripts/compare/myppt-v1.0.0...myppt-v1.1.0) (2026-11-20)
 
 
