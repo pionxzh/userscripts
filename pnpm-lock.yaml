@@ -98,6 +98,15 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(postcss@8.5.33)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))
 
+  packages/x-cleaner:
+    devDependencies:
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1)
+      vite-plugin-monkey:
+        specifier: ^8.1.1
+        version: 8.1.1(postcss@8.5.33)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))
+
   packages/zhihu:
     dependencies:
       sentinel-js:

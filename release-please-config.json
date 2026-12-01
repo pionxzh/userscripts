@@ -17,6 +17,9 @@
     "packages/myppt": {
       "component": "myppt"
     },
+    "packages/x-cleaner": {
+      "component": "x-cleaner"
+    },
     "packages/ai-chat-toc": {
       "component": "ai-chat-toc"
     }

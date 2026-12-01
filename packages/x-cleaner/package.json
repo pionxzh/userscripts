@@ -1,0 +1,22 @@
+{
+  "name": "@pionxzh/x-cleaner",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "title": "X Cleaner",
+  "description": "移除 X (Twitter) 時間軸廣告",
+  "author": "pionxzh",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test:type": "tsc --noEmit",
+    "test": "pnpm run test:type",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vite-plugin-monkey": "^8.1.1"
+  }
+}

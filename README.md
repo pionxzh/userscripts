@@ -72,3 +72,11 @@ pionxzh/userscripts
 | GitHub 源                                                                                   |
 | ------------------------------------------------------------------------------------------- |
 | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/ai-chat-toc.user.js) |
+
+### X Cleaner
+  - 移除 X (Twitter) 时间轴广告，包含没有标示「广告」的推广贴文
+  - 支持新旧两版界面，移除后不留空白
+
+| GitHub 源                                                                                 |
+| ----------------------------------------------------------------------------------------- |
+| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/x-cleaner.user.js) |
