@@ -1,7 +1,7 @@
 {
   "name": "@pionxzh/x-cleaner",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "title": "X Cleaner",
   "description": "移除 X (Twitter) 時間軸廣告",
