@@ -11,7 +11,12 @@ export default defineConfig({
         monkey({
             entry: 'src/main.ts',
             userscript: {
-                'name': packageJson.title,
+                // GreasyFork wants a localized @name for every locale with a description
+                'name': {
+                    '': packageJson.title,
+                    'zh-TW': packageJson.title,
+                    'zh-CN': packageJson.title,
+                },
                 'author': packageJson.author,
                 'namespace': packageJson.author,
                 'description': {
