@@ -1,7 +1,7 @@
 {
   "name": "@pionxzh/bilibili-subtitle",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "title": "Bilibili 字幕下載",
   "description": "一鍵下載 B 站影片字幕，支援 CC 字幕與 AI 字幕",
