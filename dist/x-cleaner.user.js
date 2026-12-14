@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name               X Cleaner
+// @name:zh-TW         X Cleaner
+// @name:zh-CN         X Cleaner
 // @namespace          pionxzh
-// @version            0.3.0
+// @version            0.3.1
 // @author             pionxzh
 // @description        Remove ads from the X (Twitter) timeline, including promoted posts without an "Ad" label
 // @description:zh-TW  移除 X (Twitter) 時間軸廣告，包含沒有標示「廣告」的推廣貼文
