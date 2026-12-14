@@ -64,18 +64,18 @@ pionxzh/userscripts
 | ------------------------------------------------------------------------------------- |
 | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/myppt.user.js) |
 
-### X Cleaner
+### [X Cleaner](https://greasyfork.org/scripts/610873-x-cleaner)
   - 移除 X (Twitter) 时间轴广告，包含没有标示「广告」的推广贴文
 
-| GitHub 源                                                                                 |
-| ----------------------------------------------------------------------------------------- |
-| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/x-cleaner.user.js) |
+| Greasyfork 源                                          | GitHub 源                                                                                |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [安装](https://greasyfork.org/scripts/610873-x-cleaner) | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/x-cleaner.user.js) |
 
-### Bilibili 字幕下载
+### [Bilibili 字幕下载](https://greasyfork.org/scripts/610872-bilibili-%E5%AD%97%E5%B9%95%E4%B8%8B%E8%BC%89)
   - 支持 CC 字幕与 AI 字幕
   - 可下载为 SRT / TXT，或直接复制全文
   - 需要登录 B 站账号
 
-| GitHub 源                                                                                         |
-| ------------------------------------------------------------------------------------------------- |
-| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/bilibili-subtitle.user.js) |
+| Greasyfork 源                                                                              | GitHub 源                                                                                        |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [安装](https://greasyfork.org/scripts/610872-bilibili-%E5%AD%97%E5%B9%95%E4%B8%8B%E8%BC%89) | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/bilibili-subtitle.user.js) |
