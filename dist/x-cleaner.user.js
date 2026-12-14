@@ -1,13 +1,15 @@
 // ==UserScript==
-// @name         X Cleaner
-// @namespace    pionxzh
-// @version      0.2.0
-// @author       pionxzh
-// @description  移除 X (Twitter) 時間軸廣告
-// @license      MIT
-// @match        https://x.com/*
-// @match        https://twitter.com/*
-// @run-at       document-start
+// @name               X Cleaner
+// @namespace          pionxzh
+// @version            0.3.0
+// @author             pionxzh
+// @description        Remove ads from the X (Twitter) timeline, including promoted posts without an "Ad" label
+// @description:zh-TW  移除 X (Twitter) 時間軸廣告，包含沒有標示「廣告」的推廣貼文
+// @description:zh-CN  移除 X (Twitter) 时间轴广告，包含没有标示「广告」的推广贴文
+// @license            MIT
+// @match              https://x.com/*
+// @match              https://twitter.com/*
+// @run-at             document-start
 // ==/UserScript==
 
 (function() {
