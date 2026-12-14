@@ -80,3 +80,13 @@ pionxzh/userscripts
 | GitHub 源                                                                                 |
 | ----------------------------------------------------------------------------------------- |
 | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/x-cleaner.user.js) |
+
+### Bilibili 字幕下载
+  - 在播放器控制栏「字幕」旁边加一个下载按钮，列出当前视频（含分 P）的所有字幕轨，UP 主 CC 字幕和 AI 字幕都有
+  - 视频没有字幕时不显示按钮
+  - 每条字幕可下载为 SRT / TXT，或直接复制全文
+  - 需要登录：未登录时 B 站不返回字幕列表
+
+| GitHub 源                                                                                         |
+| ------------------------------------------------------------------------------------------------- |
+| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/bilibili-subtitle.user.js) |
