@@ -20,9 +20,6 @@
     "packages/x-cleaner": {
       "component": "x-cleaner"
     },
-    "packages/ai-chat-toc": {
-      "component": "ai-chat-toc"
-    },
     "packages/bilibili-subtitle": {
       "component": "bilibili-subtitle"
     }

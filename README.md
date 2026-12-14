@@ -64,15 +64,6 @@ pionxzh/userscripts
 | ------------------------------------------------------------------------------------- |
 | [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/myppt.user.js) |
 
-### AI Chat TOC
-  - 为 ChatGPT / Gemini 对话加上浮动目录（右侧刻度条，悬停展开问题列表）
-  - 点击跳转到对应提问，滚动时自动高亮当前位置
-  - 自动跟随站点深色模式
-
-| GitHub 源                                                                                   |
-| ------------------------------------------------------------------------------------------- |
-| [安装](https://raw.githubusercontent.com/pionxzh/userscripts/main/dist/ai-chat-toc.user.js) |
-
 ### X Cleaner
   - 移除 X (Twitter) 时间轴广告，包含没有标示「广告」的推广贴文
   - 支持新旧两版界面，移除后不留空白
