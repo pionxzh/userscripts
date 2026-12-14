@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "title": "Bilibili 字幕下載",
-  "description": "在 B 站播放器控制列加一個按鈕，下載字幕（CC / AI）為 SRT 或 TXT，或直接複製全文",
+  "description": "一鍵下載 B 站影片字幕，支援 CC 字幕與 AI 字幕",
   "author": "pionxzh",
   "license": "MIT",
   "scripts": {
