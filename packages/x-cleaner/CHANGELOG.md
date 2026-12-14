@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/pionxzh/userscripts/compare/x-cleaner-v0.3.0...x-cleaner-v0.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **x-cleaner:** 補上 [@name](https://github.com/name):zh-TW / [@name](https://github.com/name):zh-CN，GreasyFork 多語系說明需要 ([6a9252c](https://github.com/pionxzh/userscripts/commit/6a9252c33799934d4da313ebae2326d2325a1b1a))
+
 ## [0.3.0](https://github.com/pionxzh/userscripts/compare/x-cleaner-v0.2.0...x-cleaner-v0.3.0) (2026-12-14)
 
 
