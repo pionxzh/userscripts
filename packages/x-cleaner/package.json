@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "private": true,
   "title": "X Cleaner",
-  "description": "移除 X (Twitter) 時間軸廣告",
+  "description": "移除 X (Twitter) 時間軸廣告，包含沒有標示「廣告」的推廣貼文",
   "author": "pionxzh",
   "license": "MIT",
   "scripts": {

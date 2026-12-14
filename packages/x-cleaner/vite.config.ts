@@ -14,7 +14,11 @@ export default defineConfig({
                 'name': packageJson.title,
                 'author': packageJson.author,
                 'namespace': packageJson.author,
-                'description': packageJson.description,
+                'description': {
+                    '': 'Remove ads from the X (Twitter) timeline, including promoted posts without an "Ad" label',
+                    'zh-TW': packageJson.description,
+                    'zh-CN': '移除 X (Twitter) 时间轴广告，包含没有标示「广告」的推广贴文',
+                },
                 'license': packageJson.license,
                 'match': [
                     'https://x.com/*',
