@@ -2,7 +2,7 @@
 // @name               Bilibili 字幕下載
 // @name:zh-CN         Bilibili 字幕下载
 // @namespace          pionxzh
-// @version            0.2.0
+// @version            0.2.1
 // @author             pionxzh
 // @description        一鍵下載 B 站影片字幕，支援 CC 字幕與 AI 字幕
 // @description:zh-CN  一键下载 B 站视频字幕，支持 CC 字幕与 AI 字幕
@@ -220,11 +220,64 @@
 			cid
 		}, nav)}`)).subtitle?.subtitles ?? [];
 	}
-	async function getCues(track) {
-		const url = track.subtitle_url.startsWith("//") ? `https:${track.subtitle_url}` : track.subtitle_url;
-		const res = await fetch(url);
+	async function getSubtitleFile(url) {
+		const res = await fetch(url.startsWith("//") ? `https:${url}` : url);
 		if (!res.ok) throw new Error(`HTTP ${res.status}`);
-		return (await res.json()).body;
+		return await res.json();
+	}
+	var getCues = async (url) => (await getSubtitleFile(url)).body;
+	var MENU_ITEM = ".bpx-player-ctrl-subtitle-language-item";
+	var videoKey = () => {
+		const ids = currentIds();
+		return ids ? `${ids.id}?p=${ids.p}` : "";
+	};
+	var playerFiles = [];
+	new PerformanceObserver((list) => {
+		for (const { name } of list.getEntries()) if (/\/bfs\/(?:ai_)?subtitle\//.test(name) && !playerFiles.some((f) => f.url === name)) playerFiles.push({
+			key: videoKey(),
+			url: name
+		});
+	}).observe({
+		type: "resource",
+		buffered: true
+	});
+	function getMenuTracks() {
+		const tracks = new Map();
+		for (const item of Array.from(document.querySelectorAll(`${MENU_ITEM}[data-lan]`))) {
+			const lan = item.dataset.lan;
+			if (lan && !tracks.has(lan)) tracks.set(lan, {
+				lan,
+				lan_doc: item.textContent?.trim() || lan
+			});
+		}
+		return [...tracks.values()];
+	}
+	async function readFromPlayer(lan) {
+		const key = videoKey();
+		const item = document.querySelector(`${MENU_ITEM}[data-lan="${lan}"]`);
+		if (!item) throw new Error(`no ${lan} in the player menu`);
+		const previous = document.querySelector(`${MENU_ITEM}.bpx-state-active`) ?? document.querySelector(".bpx-player-ctrl-subtitle-close-switch");
+		const checked = new Set();
+		if (previous !== item) item.click();
+		try {
+			for (const deadline = Date.now() + 1e4; Date.now() < deadline;) {
+				for (const { url } of playerFiles.filter((f) => f.key === key && !checked.has(f.url))) {
+					checked.add(url);
+					const file = await getSubtitleFile(url);
+					if (file.lang && file.lang === lan.replace(/^ai-/, "")) return file.body;
+				}
+				await new Promise((r) => setTimeout(r, 200));
+			}
+			throw new Error(`the player did not load ${lan}`);
+		} finally {
+			if (previous !== item && videoKey() === key) previous?.click();
+		}
+	}
+	var playerQueue = Promise.resolve();
+	function getCuesFromPlayer(lan) {
+		const result = playerQueue.then(() => readFromPlayer(lan));
+		playerQueue = result.catch(() => {});
+		return result;
 	}
 	function srtTime(sec) {
 		const ms = Math.round(sec * 1e3);
@@ -268,16 +321,19 @@
 		});
 		return btn;
 	}
-	function trackRow(track, baseName) {
+	function trackRow(track, baseName, fetchCues) {
 		const row = el("div", "bsd-row");
 		const name = track.ai_type || track.lan.startsWith("ai-") ? `${track.lan_doc}（AI）` : track.lan_doc;
 		row.appendChild(el("span", "bsd-lang", name));
-		if (!track.subtitle_url) {
+		if (!fetchCues) {
 			row.appendChild(el("span", "bsd-note", "無下載網址"));
 			return row;
 		}
 		let cues = null;
-		const load = () => cues ??= getCues(track);
+		const load = () => cues ??= fetchCues().catch((e) => {
+			cues = null;
+			throw e;
+		});
 		const file = `${baseName}.${track.lan}`;
 		row.append(actionButton("SRT", async () => {
 			saveFile(`${file}.srt`, toSrt(await load()));
@@ -302,10 +358,12 @@
 			const [video, nav] = await Promise.all([getVideo(ids.id), getNav()]);
 			const page = video.pages.find((p) => p.page === ids.p) ?? video.pages[0];
 			const tracks = await getTracks(video.aid, page.cid, nav);
+			const menuTracks = tracks.length === 0 ? getMenuTracks() : [];
 			const baseName = safeName(video.pages.length > 1 ? `${video.title} P${page.page} ${page.part}` : video.title);
 			const nodes = [el("div", "bsd-title", baseName)];
-			if (tracks.length === 0) nodes.push(el("div", "bsd-note", "這支影片沒有字幕"));
-			for (const t of tracks) nodes.push(trackRow(t, baseName));
+			if (tracks.length === 0 && menuTracks.length === 0) nodes.push(el("div", "bsd-note", "這支影片沒有字幕"));
+			for (const t of tracks) nodes.push(trackRow(t, baseName, t.subtitle_url ? () => getCues(t.subtitle_url) : null));
+			for (const t of menuTracks) nodes.push(trackRow(t, baseName, () => getCuesFromPlayer(t.lan)));
 			if (!nav.isLogin) nodes.push(el("div", "bsd-note", "未登入：B 站不提供字幕清單，請先登入"));
 			panel.replaceChildren(...nodes);
 		} catch (e) {
