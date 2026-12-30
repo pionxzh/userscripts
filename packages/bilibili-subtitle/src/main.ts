@@ -11,7 +11,10 @@
  * 3. each track's `subtitle_url` → JSON body `[{ from, to, content }]`
  *
  * The unsigned `/x/player/v2` is avoided: it has been seen returning another
- * video's subtitles. Logged out, the track list comes back empty.
+ * video's subtitles. The track list comes back empty when logged out, and on
+ * 充電專屬 previews even though the player offers subtitles there. In that case
+ * the languages come from the player's own menu, and the cues from the subtitle
+ * file the player downloads when a language is selected.
  */
 import { md5 } from './md5'
 import './style.scss'
@@ -21,8 +24,10 @@ const API = 'https://api.bilibili.com'
 
 interface Page { cid: number, page: number, part: string }
 interface VideoInfo { aid: number, bvid: string, title: string, pages: Page[] }
-interface Track { id: number, lan: string, lan_doc: string, subtitle_url: string, ai_type?: number }
+interface MenuTrack { lan: string, lan_doc: string, ai_type?: number }
+interface Track extends MenuTrack { id: number, subtitle_url: string }
 interface Cue { from: number, to: number, content: string }
+interface SubtitleFile { lang?: string, body: Cue[] }
 
 async function getJson<T>(url: string): Promise<T> {
     const res = await fetch(url, { credentials: 'include' })
@@ -82,12 +87,77 @@ async function getTracks(aid: number, cid: number, nav: Nav): Promise<Track[]> {
     return data.subtitle?.subtitles ?? []
 }
 
-async function getCues(track: Track): Promise<Cue[]> {
-    const url = track.subtitle_url.startsWith('//') ? `https:${track.subtitle_url}` : track.subtitle_url
-    const res = await fetch(url)
+async function getSubtitleFile(url: string): Promise<SubtitleFile> {
+    const res = await fetch(url.startsWith('//') ? `https:${url}` : url)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const json = await res.json() as { body: Cue[] }
-    return json.body
+    return await res.json() as SubtitleFile
+}
+
+const getCues = async (url: string) => (await getSubtitleFile(url)).body
+
+// ---------------------------------------------------------------------------
+// Subtitles through the player's own menu
+// ---------------------------------------------------------------------------
+const MENU_ITEM = '.bpx-player-ctrl-subtitle-language-item'
+
+const videoKey = () => {
+    const ids = currentIds()
+    return ids ? `${ids.id}?p=${ids.p}` : ''
+}
+
+/** Subtitle files the player has downloaded, with the video they were for. */
+const playerFiles: { key: string, url: string }[] = []
+new PerformanceObserver((list) => {
+    for (const { name } of list.getEntries()) {
+        if (/\/bfs\/(?:ai_)?subtitle\//.test(name) && !playerFiles.some(f => f.url === name)) {
+            playerFiles.push({ key: videoKey(), url: name })
+        }
+    }
+}).observe({ type: 'resource', buffered: true })
+
+function getMenuTracks(): MenuTrack[] {
+    // the menu holds a second copy of the list for bilingual subtitles
+    const tracks = new Map<string, MenuTrack>()
+    for (const item of Array.from(document.querySelectorAll<HTMLElement>(`${MENU_ITEM}[data-lan]`))) {
+        const lan = item.dataset.lan
+        if (lan && !tracks.has(lan)) tracks.set(lan, { lan, lan_doc: item.textContent?.trim() || lan })
+    }
+    return [...tracks.values()]
+}
+
+/** Select the language in the player, take the file it downloads, then restore the selection. */
+async function readFromPlayer(lan: string): Promise<Cue[]> {
+    const key = videoKey()
+    const item = document.querySelector<HTMLElement>(`${MENU_ITEM}[data-lan="${lan}"]`)
+    if (!item) throw new Error(`no ${lan} in the player menu`)
+    const previous = document.querySelector<HTMLElement>(`${MENU_ITEM}.bpx-state-active`)
+        ?? document.querySelector<HTMLElement>('.bpx-player-ctrl-subtitle-close-switch')
+
+    const checked = new Set<string>()
+    if (previous !== item) item.click()
+    try {
+        // the player downloads each language once, so the file may already be listed
+        for (const deadline = Date.now() + 10000; Date.now() < deadline;) {
+            for (const { url } of playerFiles.filter(f => f.key === key && !checked.has(f.url))) {
+                checked.add(url)
+                const file = await getSubtitleFile(url)
+                if (file.lang && file.lang === lan.replace(/^ai-/, '')) return file.body
+            }
+            await new Promise(r => setTimeout(r, 200))
+        }
+        throw new Error(`the player did not load ${lan}`)
+    }
+    finally {
+        if (previous !== item && videoKey() === key) previous?.click()
+    }
+}
+
+// one at a time: each read changes the player's selected language
+let playerQueue: Promise<unknown> = Promise.resolve()
+function getCuesFromPlayer(lan: string): Promise<Cue[]> {
+    const result = playerQueue.then(() => readFromPlayer(lan))
+    playerQueue = result.catch(() => {})
+    return result
 }
 
 // ---------------------------------------------------------------------------
@@ -148,17 +218,20 @@ function actionButton(label: string, run: () => Promise<string>): HTMLButtonElem
     return btn
 }
 
-function trackRow(track: Track, baseName: string): HTMLElement {
+function trackRow(track: MenuTrack, baseName: string, fetchCues: (() => Promise<Cue[]>) | null): HTMLElement {
     const row = el('div', 'bsd-row')
     const name = track.ai_type || track.lan.startsWith('ai-') ? `${track.lan_doc}（AI）` : track.lan_doc
     row.appendChild(el('span', 'bsd-lang', name))
-    if (!track.subtitle_url) {
+    if (!fetchCues) {
         row.appendChild(el('span', 'bsd-note', '無下載網址'))
         return row
     }
-    // fetched once per row, on first use
+    // fetched once per row, on first use; a failure is retried on the next click
     let cues: Promise<Cue[]> | null = null
-    const load = () => (cues ??= getCues(track))
+    const load = () => (cues ??= fetchCues().catch((e) => {
+        cues = null
+        throw e
+    }))
     const file = `${baseName}.${track.lan}`
     row.append(
         actionButton('SRT', async () => {
@@ -188,11 +261,13 @@ async function fillPanel(panel: HTMLElement): Promise<void> {
         const [video, nav] = await Promise.all([getVideo(ids.id), getNav()])
         const page = video.pages.find(p => p.page === ids.p) ?? video.pages[0]
         const tracks = await getTracks(video.aid, page.cid, nav)
+        const menuTracks = tracks.length === 0 ? getMenuTracks() : []
         const baseName = safeName(video.pages.length > 1 ? `${video.title} P${page.page} ${page.part}` : video.title)
 
         const nodes: HTMLElement[] = [el('div', 'bsd-title', baseName)]
-        if (tracks.length === 0) nodes.push(el('div', 'bsd-note', '這支影片沒有字幕'))
-        for (const t of tracks) nodes.push(trackRow(t, baseName))
+        if (tracks.length === 0 && menuTracks.length === 0) nodes.push(el('div', 'bsd-note', '這支影片沒有字幕'))
+        for (const t of tracks) nodes.push(trackRow(t, baseName, t.subtitle_url ? () => getCues(t.subtitle_url) : null))
+        for (const t of menuTracks) nodes.push(trackRow(t, baseName, () => getCuesFromPlayer(t.lan)))
         if (!nav.isLogin) nodes.push(el('div', 'bsd-note', '未登入：B 站不提供字幕清單，請先登入'))
         panel.replaceChildren(...nodes)
     }
