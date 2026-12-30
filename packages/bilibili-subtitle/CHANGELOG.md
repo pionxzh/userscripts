@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/pionxzh/userscripts/compare/bilibili-subtitle-v0.2.0...bilibili-subtitle-v0.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **bilibili-subtitle:** 充電專屬影片改從播放器選單取得字幕 ([9c1867a](https://github.com/pionxzh/userscripts/commit/9c1867aa18673d8d6bd9bfb2a61f99051d21781d))
+
 ## [0.2.0](https://github.com/pionxzh/userscripts/compare/bilibili-subtitle-v0.1.0...bilibili-subtitle-v0.2.0) (2026-12-14)
 
 
